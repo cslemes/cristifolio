@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b1126">
+    <meta name="description" content="Cristiano Lemes — engenharia de IA, visão computacional e plataformas cloud.">
+    <title>Cristiano Lemes — Engenharia de IA</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  </head>
+  <body>
+    <div id="portfolio" data-mode="entry">
+      <div id="world" aria-hidden="true"></div>
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="Cristiano Lemes, início">CL<span>.</span></a>
+        <nav aria-label="Navegação principal">
+          <button type="button" data-panel="projects" aria-controls="projects" aria-expanded="false" hidden>Projetos</button>
+          <a data-contact="pdf" href="/curriculo-cristiano-lemes.pdf" download>Currículo</a>
+          <button type="button" data-panel="contact" aria-controls="contact" aria-expanded="false" hidden>Contato</button>
+          <button type="button" id="open-menu" data-action="menu" hidden>Menu</button>
+        </nav>
+      </header>
+      <main>
+        <section class="content-panel" id="projects" aria-labelledby="projects-title" tabindex="-1" hidden>
+          <h2 id="projects-title">Projetos</h2>
+          <div id="project-list"></div>
+        </section>
+        <section class="content-panel" id="contact" aria-labelledby="contact-title" tabindex="-1" hidden>
+          <h2 id="contact-title">Contato</h2>
+          <p>Minha trajetória começou na infraestrutura. Hoje, trabalho com IA generativa, pipelines de RAG e plataformas cloud. Na PUC-Rio, exploro visão computacional, modelos de linguagem e aprendizado por reforço em projetos aplicados.</p>
+          <ul class="expertise" aria-label="Áreas de atuação e ferramentas">
+            <li>IA &amp; Machine Learning</li>
+            <li>Cloud &amp; MLOps</li>
+            <li>Engenharia de plataforma</li>
+            <li>DevSecOps</li>
+            <li>Google Cloud</li>
+            <li>Terraform</li>
+          </ul>
+          <div class="contact-links">
+            <a data-contact="email" href="mailto:cslemess@gmail.com">cslemess@gmail.com</a>
+            <a data-contact="github" href="https://github.com/cslemes">GitHub</a>
+            <a data-contact="linkedin" href="https://linkedin.com/in/cslemes">LinkedIn</a>
+            <button type="button" id="copy-email">Copiar e-mail</button>
+          </div>
+          <p id="copy-status" role="status"></p>
+        </section>
+        <section id="entry" aria-labelledby="entry-title">
+          <div class="entry-copy">
+            <p class="eyebrow">Engenharia de IA &amp; Cloud</p>
+            <h1 id="entry-title">Cristiano<br>Lemes<span>.</span></h1>
+            <p class="intro">Transformo dados em sistemas inteligentes. Conheça meus projetos em IA generativa, visão computacional e aprendizado por reforço.</p>
+            <button type="button" class="primary" data-action="explore" hidden><span id="explore-label">Explorar</span> <span aria-hidden="true">+</span></button>
+            <div class="scan-progress" id="progress" data-discovered="0" hidden>
+              <span class="scan-count"></span>
+              <span class="scan-badge" hidden>Explorador da visão</span>
+            </div>
+            <p id="failure" role="status" hidden></p>
+          </div>
+          <div class="city" aria-hidden="true">
+            <div class="city-grid"></div>
+            <div class="city-tower tower-one"></div>
+            <div class="city-tower tower-two"></div>
+            <div class="city-tower tower-three"></div>
+            <div class="city-tower tower-four"></div>
+            <div class="city-beacon"></div>
+          </div>
+        </section>
+        <noscript>
+          <section class="content-panel" aria-labelledby="fallback-title">
+            <h2 id="fallback-title">Projetos e contato</h2>
+            <ul>
+              <li>Conhecimento conectado — RAG Chatbot para documentação TOTVS</li>
+              <li>Além do que se vê — Pizza-or-NotPizza, comparação CLIP × SigLIP</li>
+              <li>Aprender a decidir — pesquisa de replicação KataCR</li>
+              <li>Percepção em movimento — experimentos no CARLA</li>
+            </ul>
+            <div class="contact-links">
+              <a href="mailto:cslemess@gmail.com">E-mail</a>
+              <a href="https://github.com/cslemes">GitHub</a>
+              <a href="https://linkedin.com/in/cslemes">LinkedIn</a>
+            </div>
+          </section>
+        </noscript>
+        <div id="hud" hidden>
+          <div class="hud-settings">
+            <button type="button" data-action="toggle-sound" aria-pressed="false">Som</button>
+          </div>
+          <p id="desktop-controls" class="controls-hint"><kbd>WASD</kbd> ou <kbd>↑ ↓ ← →</kbd> mover <span>·</span> <kbd>E</kbd> interagir <span>·</span> <kbd>Esc</kbd> menu</p>
+          <p id="touch-hint" class="controls-hint">Arraste para mover</p>
+          <div id="joystick" aria-hidden="true"><span></span></div>
+          <button type="button" id="nearby" data-action="interact" hidden></button>
+        </div>
+        <div id="scan-effect" tabindex="-1" hidden>
+          <div class="scan-frame" aria-hidden="true"></div>
+          <p id="scan-status" role="status"></p>
+        </div>
+      </main>
+      <footer class="site-footer"><span>Rio de Janeiro, BR</span><span>Portfólio</span></footer>
+      <dialog id="game-menu" aria-labelledby="menu-title">
+        <h2 id="menu-title">Menu</h2>
+        <div class="menu-actions">
+          <button type="button" id="resume" data-action="resume" autofocus>Continuar explorando</button>
+          <button type="button" data-action="return-to-plaza">Voltar à praça</button>
+          <button type="button" data-action="menu-projects">Projetos</button>
+          <a href="/curriculo-cristiano-lemes.pdf" download>Currículo</a>
+          <button type="button" data-action="menu-contact">Contato</button>
+        </div>
+        <label class="menu-setting"><input type="checkbox" id="reduced-motion"> Reduzir movimento</label>
+        <div class="menu-actions">
+          <button type="button" data-action="toggle-sound" aria-pressed="false">Som</button>
+          <button type="button" id="reset-progress" data-action="ask-reset">Reiniciar descobertas</button>
+        </div>
+        <p class="controls-hint" id="menu-controls">WASD ou setas para mover. E para interagir. Esc para abrir ou fechar o menu.</p>
+        <p class="controls-hint" id="touch-controls">Arraste o controle à esquerda para mover. Toque na ação que aparece à direita quando estiver perto de um alvo.</p>
+      </dialog>
+      <dialog id="reset-confirmation" aria-labelledby="reset-title" aria-describedby="reset-description">
+        <h2 id="reset-title">Reiniciar descobertas?</h2>
+        <p id="reset-description">As descobertas do scanner serão apagadas neste navegador.</p>
+        <div class="menu-actions">
+          <button type="button" data-action="cancel-reset" autofocus>Cancelar</button>
+          <button type="button" data-action="confirm-reset">Apagar descobertas</button>
+        </div>
+      </dialog>
+      <dialog id="details" aria-labelledby="details-title">
+        <button type="button" id="close-details" aria-label="Fechar detalhes" autofocus>×</button>
+        <p class="eyebrow" id="details-category"></p>
+        <h2 id="details-title"></h2>
+        <p id="details-description"></p>
+        <p class="scan-disclaimer" id="scan-disclaimer" hidden>Simulação educativa — sem inferência de IA</p>
+        <div id="project-details">
+          <h3>O que foi explorado</h3>
+          <p id="details-exploration"></p>
+          <ul id="details-stack" aria-label="Tecnologias"></ul>
+          <p class="source">Projeto documentado no currículo · PUC-Rio</p>
+        </div>
+      </dialog>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
+
+
