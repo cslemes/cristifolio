@@ -18,6 +18,43 @@ npm run preview
 
 A saída fica em `dist/`, incluindo o currículo em PDF.
 
+## Publicar no Cloudflare Workers
+
+O Worker deve servir o conteúdo completo de `dist/`. O `index.html` na raiz de `portfolio/` é um arquivo de desenvolvimento: depende de módulos e estilos que o Vite transforma durante o build. Publicá-lo diretamente pode produzir uma página sem estilo ou sem o jogo.
+
+O arquivo `wrangler.jsonc` identifica o Worker existente `cristifolio` e aponta os assets para `./dist`. Essa configuração explícita evita que o Wrangler tente reconfigurar o Vite automaticamente durante o deploy. O projeto não precisa do plugin Vite do Cloudflare para servir seus arquivos estáticos.
+
+Para integração com Git no painel do Worker, em **Settings → Build**:
+
+| Campo | Valor |
+| --- | --- |
+| Root directory | `portfolio` (se o repositório contém esta subpasta) |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+
+Se `package.json` já estiver na raiz do repositório conectado, deixe Root directory vazio. As mudanças, incluindo `wrangler.jsonc`, `package.json` e `package-lock.json`, precisam estar no repositório conectado para o próximo build usá-las. Não é necessário versionar `dist/`.
+
+Para publicar pelo terminal, dentro de `portfolio/`, autenticado no Cloudflare:
+
+```sh
+npm ci
+npm run build
+npx wrangler deploy
+```
+
+Para envio manual de assets, selecione **todo o conteúdo de `dist/`**, preservando a pasta `assets/`. O `index.html` deve ficar na raiz da publicação, ao lado de `assets/`, `favicon.svg` e do currículo. Não cole o HTML no editor de código do Worker e não envie apenas `index.html`.
+
+Para conferir localmente usando o runtime do Cloudflare, sem publicar:
+
+```sh
+npm run build
+npx wrangler dev --local --name crisfolio-local
+```
+
+Com esse servidor ativo, `npm run verify:deployment` verifica CSS compilado, inicialização do jogo e abertura de um projeto no Chrome. Para verificar a publicação, use `npm run verify:deployment -- https://URL_DO_WORKER.workers.dev`.
+
+Referências: [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/binding/) e [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/).
+
 ## Controles
 
 - Teclado: WASD ou setas para mover. Pressione E perto de um laboratório ou objeto. Escape fecha o painel ou abre o menu durante a exploração.
