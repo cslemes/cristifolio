@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createWorldTexture } from './world-textures.js';
 import { bounds, colliders as benchColliders, scanObjects, spawn, targets } from './layout.js';
 
 const labs = [
@@ -24,10 +25,11 @@ function createBuilder(group) {
   const transform = new THREE.Object3D();
   let disposed = false;
 
-  function material(color, luminous = false) {
+  function material(color, luminous = false, map = null) {
     const result = luminous
       ? new THREE.MeshBasicMaterial({ color })
-      : new THREE.MeshStandardMaterial({ color, roughness: .8 });
+      : new THREE.MeshStandardMaterial({ color, map, roughness: .9, flatShading: true });
+    if (map) textures.add(map);
     materials.add(result);
     return result;
   }
@@ -372,8 +374,10 @@ export function createWorld() {
   group.name = 'Praça dos laboratórios';
   const builder = createBuilder(group);
   const { material } = builder;
+  const grassMap = createWorldTexture('grass');
+  const stoneMap = createWorldTexture('stone');
   const palette = {
-    foundation: material(0x171e35), pavement: material(0x2b3754), inset: material(0x232f4c),
+    foundation: material(0x171e35), pavement: material(0x2b3754, false, stoneMap), inset: material(0x232f4c, false, grassMap),
     road: material(0x111b31), black: material(0x0b1020), shade: material(0x36486c),
     marking: material(0x51849b, true), cyan: material(0x5aeaff, true), violet: material(0xb37cff, true),
     building: material(0x17243a), buildingAlt: material(0x202943),
