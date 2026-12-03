@@ -7,7 +7,7 @@ import { createFollowCamera } from '../src/game/camera.js';
 import { nearestTarget } from '../src/game/interactions.js';
 import { stepPosition } from '../src/game/movement.js';
 
-test('the plaza connects four labs and five scan targets to the spawn', () => {
+test('the forest connects four labs and five scan targets to the spawn', () => {
   const world = createWorld();
   try {
     assert.equal(world.targets.filter(target => target.kind === 'project').length, 4);

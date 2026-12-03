@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { createWorldTexture } from './world-textures.js';
+import { buildForest } from './forest.js';
 import { bounds, colliders as benchColliders, scanObjects, spawn, targets } from './layout.js';
 
 const labs = [
-  { id: 'rag', name: 'Conhecimento conectado', accent: 0x55eeff, shade: 0x215d76 },
-  { id: 'vision', name: 'Além do que se vê', accent: 0xd698ff, shade: 0x573580 },
-  { id: 'rl', name: 'Aprender a decidir', accent: 0xd3a3ff, shade: 0x593988 },
-  { id: 'carla', name: 'Percepção em movimento', accent: 0x68f2ff, shade: 0x216980 },
+  { id: 'rag', name: 'Conhecimento conectado', accent: 0x76e6da, shade: 0x457c75 },
+  { id: 'vision', name: 'Além do que se vê', accent: 0xd1a7ec, shade: 0x796789 },
+  { id: 'rl', name: 'Aprender a decidir', accent: 0xf1ca77, shade: 0x90805a },
+  { id: 'carla', name: 'Percepção em movimento', accent: 0xf5a18c, shade: 0x967969 },
 ];
 
 function createBuilder(group) {
@@ -16,6 +17,10 @@ function createBuilder(group) {
     hex: new THREE.CylinderGeometry(.5, .5, 1, 6),
     diamond: new THREE.OctahedronGeometry(.5),
     leaf: new THREE.IcosahedronGeometry(.5, 0),
+    canopy: new THREE.IcosahedronGeometry(.5, 1),
+    mountain: new THREE.ConeGeometry(.5, 1, 5),
+    blade: new THREE.ConeGeometry(.5, 1, 3),
+    shadow: new THREE.CircleGeometry(.5, 16),
     ring: new THREE.TorusGeometry(.5, .04, 5, 28),
   };
   const materials = new Set();
@@ -98,63 +103,6 @@ function createBuilder(group) {
   };
 }
 
-function buildPlaza(builder, palette) {
-  const { box, shape } = builder;
-  const { foundation, pavement, inset, road, marking, cyan, violet } = palette;
-  box(foundation, [168, .75, 168], [0, -.57, 0]);
-  box(pavement, [41, .21, 41], [0, -.135, 0]);
-  box(inset, [38.4, .025, 38.4], [0, -.022, 0]);
-  for (const side of [-1, 1]) {
-    box(road, [40, .018, .42], [0, -.004, side * 19.5]);
-    box(road, [.42, .018, 40], [side * 19.5, -.004, 0]);
-    box(side === 1 ? cyan : violet, [38, .012, .045], [0, .007, side * 19.5]);
-    box(side === 1 ? violet : cyan, [.045, .012, 38], [side * 19.5, .007, 0]);
-  }
-
-  for (let offset = -18; offset <= 18; offset += 3) {
-    box(pavement, [.018, .007, 38], [offset, -.004, 0]);
-    box(pavement, [38, .007, .018], [0, -.004, offset]);
-  }
-
-  for (const { x, z, id } of targets.filter(target => target.kind === 'project')) {
-    const accent = (id === 'rag' || id === 'carla') ? cyan : violet;
-    const length = Math.hypot(x, z);
-    const angle = Math.atan2(x, z);
-    const rotation = [0, angle, 0];
-    box(road, [2.5, .013, length - 3.5], [x * .65, .003, z * .65], rotation);
-    for (const side of [-1, 1]) {
-      const dx = Math.cos(angle) * 1.17 * side;
-      const dz = -Math.sin(angle) * 1.17 * side;
-      box(marking, [.045, .009, length - 3.7], [x * .65 + dx, .013, z * .65 + dz], rotation);
-      for (const t of [.36, .53, .7, .87, 1.01]) {
-        box(accent, [.068, .012, .46], [x * t + dx, .019, z * t + dz], rotation);
-      }
-    }
-  }
-
-  shape('hex', pavement, [7.2, .035, 7.2], [0, .005, 0]);
-  shape('hex', road, [5.9, .016, 5.9], [0, .03, 0]);
-  shape('ring', cyan, [3.6, 3.6, .32], [0, .045, 0], [-Math.PI / 2, 0, Math.PI / 6]);
-  shape('hex', marking, [1.06, .012, 1.06], [0, .048, 0]);
-  shape('hex', road, [.84, .014, .84], [0, .055, 0]);
-  box(cyan, [.14, .012, .5], [0, .065, 0]);
-  box(cyan, [.5, .012, .14], [0, .065, 0]);
-
-  const laneLength = bounds.maxZ - 3.45;
-  const laneZ = (bounds.maxZ + 3.45) / 2;
-  box(road, [2.55, .012, laneLength], [0, .003, laneZ]);
-  for (const side of [-1, 1]) {
-    box(marking, [.048, .012, laneLength], [side * 1.2, .011, laneZ]);
-    for (const z of [4.36, 7.95, 12.5, 17.2]) {
-      box(cyan, [.046, .012, .41], [side * .141, .019, z], [0, side * Math.PI / 4, 0]);
-    }
-  }
-  shape('hex', pavement, [1.8, .014, 1.8], [spawn.x, .017, spawn.z]);
-  for (const side of [-1, 1]) {
-    box(cyan, [.44, .012, .065], [spawn.x + .65 * side, .027, spawn.z]);
-  }
-}
-
 function buildLab(builder, palette, lab, bench) {
   const { box, shape, material, sign } = builder;
   const { pavement, inset, road, marking, black, shell, clearBlue, pink, orange } = palette;
@@ -179,6 +127,12 @@ function buildLab(builder, palette, lab, bench) {
   b(road, [2.99, .24, .36], [0, 2.87, -.76]);
   b(shade, [3.35, .17, .84], [0, 3.03, -.53]);
   b(accent, [3.35, .048, .043], [0, 3.04, -.09]);
+  for (const side of [-1, 1]) {
+    b(shell, [.34, 1.05, .31], [side * 1.3, 1.15, -.79]);
+    b(shell, [.84, .28, .86], [side * 1.15, 3.06, -.53]);
+    b(palette.green, [.9, .06, .88], [side * 1.13, 3.23, -.53]);
+    b(palette.soil, [.06, 1.65, .05], [side * 1.41, 1.35, -.65], [0, 0, side * .035]);
+  }
   b(road, [2.96, .49, 1.78], [0, .29, .07]);
   b(shade, [2.98, .12, 1.86], [0, .57, .06]);
   b(black, [2.82, .1, 1.7], [0, .675, .06]);
@@ -322,82 +276,33 @@ function buildScanDisplays(builder, palette) {
   });
 }
 
-function buildSkyline(builder, palette) {
-  const { box } = builder;
-  const { foundation, building, buildingAlt, road, shade, marking, cyan, violet } = palette;
-  for (const side of [-1, 1]) {
-    box(road, [122, .12, 3.8], [0, -.08, 22.5 * side]);
-    box(road, [3.8, .12, 122], [22.5 * side, -.08, 0]);
-    box(marking, [123, .02, .074], [0, -.009, 21.6 * side]);
-    box(marking, [.074, .02, 123], [21.6 * side, -.009, 0]);
-  }
-
-  for (let i = 0; i < 31; i++) {
-    const row = i < 13 ? 0 : i < 21 ? 1 : 2;
-    const index = row === 0 ? i : row === 1 ? i - 13 : i - 21;
-    const width = 2.8 + (i * 7 % 5) * .42;
-    const height = 3.5 + (i * 11 % 17) * .47;
-    const x = row === 0 ? -37 + index * 6.3 : (row === 1 ? -1 : 1) * (25.8 + i % 3);
-    const z = row === 0 ? -25.8 - i % 4 * .95 : -23 + index * 5.5;
-    const frame = i % 3 ? building : buildingAlt;
-    const accent = i % 2 ? cyan : violet;
-    box(foundation, [width + .57, .34, width + .62], [x, -.05, z]);
-    box(frame, [width, height, width], [x, height / 2 + .12, z]);
-    box(road, [width + .21, .24, width + .23], [x, height + .11, z]);
-    box(shade, [width * .65, .55, width * .59], [x + .12, height + .49, z]);
-    box(accent, [width * .66, .038, .041], [x + .12, height + .67, z + width * .3]);
-    for (let j = 1; j <= Math.floor(height); j++) {
-      for (const col of [-1, 0, 1]) {
-        if ((i * 3 + j * 7 + col) % 7 === 0) continue;
-        const windowMaterial = (i + j + col) % 4 ? marking : accent;
-        box(windowMaterial, [width * .14, .135, .025], [x + col * width * .26, j - .18, z + width / 2 + .015]);
-      }
-      if (row !== 0) {
-        const side = row === 1 ? 1 : -1;
-        box(marking, [.026, .11, width * .44], [x + side * (width / 2 + .016), j - .23, z]);
-      }
-    }
-  }
-
-  for (let i = 0; i < 18; i++) {
-    const x = -56 + i * 6.5;
-    const z = -44 - i % 5 * 2.8;
-    const h = 6 + i * 3 % 12;
-    box(i % 3 ? building : buildingAlt, [3.4, h, 3.8], [x, h / 2, z]);
-    box(shade, [3.7, .2, 4], [x, h, z]);
-    box(i % 2 ? cyan : violet, [.28, .13, .08], [x, h + .1, z + 2.01]);
-  }
-}
-
 export function createWorld() {
   const group = new THREE.Group();
-  group.name = 'Praça dos laboratórios';
+  group.name = 'Bosque artificial';
   const builder = createBuilder(group);
   const { material } = builder;
   const grassMap = createWorldTexture('grass');
   const stoneMap = createWorldTexture('stone');
   const palette = {
-    foundation: material(0x171e35), pavement: material(0x2b3754, false, stoneMap), inset: material(0x232f4c, false, grassMap),
-    road: material(0x111b31), black: material(0x0b1020), shade: material(0x36486c),
-    marking: material(0x51849b, true), cyan: material(0x5aeaff, true), violet: material(0xb37cff, true),
-    building: material(0x17243a), buildingAlt: material(0x202943),
-    shell: material(0xb9d6e7), clearBlue: material(0x62adcc, true), pink: material(0xff7188, true),
-    orange: material(0xf5ab60), soil: material(0x905b47), green: material(0x34846b), mint: material(0x76d9aa),
+    foundation: material(0x656e50), pavement: material(0xb5b69c, false, stoneMap), inset: material(0x88a665, false, grassMap),
+    road: material(0x2f4649), black: material(0x182e34), shade: material(0x657e79),
+    marking: material(0xb3cdc2, true), cyan: material(0x71e5d8, true),
+    shell: material(0xc7d8cb), clearBlue: material(0x72b8cb, true), pink: material(0xec9b9d, true),
+    orange: material(0xe9b776), soil: material(0x8b7155), green: material(0x638b54), mint: material(0x8cbaa0),
   };
 
-  buildPlaza(builder, palette);
+  const forestColliders = buildForest(builder, palette);
   labs.forEach((lab, index) => {
     const { minX, maxX, minZ, maxZ } = benchColliders[index];
     buildLab(builder, palette, lab, { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2 });
   });
   const displayColliders = buildScanDisplays(builder, palette);
-  buildSkyline(builder, palette);
   builder.finish();
 
-  const sky = new THREE.HemisphereLight(0xc4d4ff, 0x333357, 2.2);
-  const key = new THREE.DirectionalLight(0xb7e5ff, 1.65);
+  const sky = new THREE.HemisphereLight(0xd7ebe3, 0x607554, 2.0);
+  const key = new THREE.DirectionalLight(0xffedcf, 2.2);
   key.position.set(-14, 20, 9);
   group.add(sky, key);
 
-  return { group, targets, colliders: [...benchColliders, ...displayColliders], bounds, spawn, dispose: builder.dispose };
+  return { group, targets, colliders: [...benchColliders, ...displayColliders, ...forestColliders], bounds, spawn, dispose: builder.dispose };
 }
