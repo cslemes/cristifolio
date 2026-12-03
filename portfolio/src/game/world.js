@@ -224,9 +224,9 @@ function buildScanDisplays(builder, palette) {
     const b = (material, size, [dx, y, dz], rotation) => box(material, size, [displayX + dx, y, z + dz], rotation);
     const s = (geometry, material, size, [dx, y, dz], rotation) => shape(geometry, material, size, [displayX + dx, y, z + dz], rotation);
 
-    shape('hex', road, [.94, .013, .94], [x, .02, z]);
-    box(marking, [.14, .009, .045], [x, .033, z - .29]);
-    box(cyan, [.14, .009, .045], [x, .033, z + .29]);
+    shape('hex', road, [.94, .013, .94], [x, .05, z]);
+    box(marking, [.14, .009, .045], [x, .063, z - .29]);
+    box(cyan, [.14, .009, .045], [x, .063, z + .29]);
     b(road, [1.37, .21, 1.18], [0, .11, 0]);
     b(shade, [1.31, .07, 1.12], [0, .25, 0]);
     b(marking, [.8, .034, .02], [0, .199, .6]);
