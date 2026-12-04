@@ -8,16 +8,16 @@ test('world textures are bounded, isolated across worlds and released once', asy
     const second = createWorld();
     const collect = world => {
       const resources = new Set();
-      world.group.traverse(({ geometry, material, isMesh }) => {
+      world.group.traverse(({ geometry, material, isMesh, isPoints }) => {
         // Sprite's shared quad is owned by Three.js, not by a world instance.
-        if (isMesh && geometry) resources.add(geometry);
+        if ((isMesh || isPoints) && geometry) resources.add(geometry);
         if (material) resources.add(material);
         if (material?.map) resources.add(material.map);
       });
       return resources;
     };
     const a = collect(first), b = collect(second);
-    const textures = [...a].filter(r => r.isTexture && r.image.width <= 256);
+    const textures = [...new Set([...a].filter(r => r.isMaterial && !r.isSpriteMaterial && r.map).map(r => r.map))];
     const counts = new Map([...a, ...b].map(r => [r, 0]));
     for (const resource of counts.keys()) resource.addEventListener('dispose', () => counts.set(resource, counts.get(resource) + 1));
     first.dispose(); first.dispose();

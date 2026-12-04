@@ -3,14 +3,13 @@ import { targets, spawn } from './layout.js';
 // Static, instanced scenery. Keep tall foliage outside the playable clearing.
 export function buildForest(builder, palette) {
   const { box, shape, material } = builder;
-  const { foundation, pavement, inset, road, shell, cyan, orange, soil, green } = palette;
+  const { pavement, road, shell, cyan, orange, soil, green } = palette;
   const bark = material(0x675746);
   const moss = material(0x7d9655);
   const water = material(0x3e93ac, true);
   const waterLight = material(0x89c9cf, true);
   const leaves = [0x6d995b, 0x429782, 0xb7a654, 0x718f9c].map(color => material(color));
   const flowers = [0xc29ae8, 0xef9b88, 0xf5d98b].map(color => material(color, true));
-  const distant = [material(0x91aaa1), material(0xa3bab0)];
   const shadow = material(0x304c42, true);
   shadow.transparent = true;
   shadow.opacity = .14;
@@ -18,10 +17,6 @@ export function buildForest(builder, palette) {
   const colliders = [{ minX: 14.05, maxX: 19.35, minZ: -4.15, maxZ: 4.15 }];
   let seed = 891;
   const random = () => ((seed = seed * 16807 % 2147483647) - 1) / 2147483646;
-
-  box(foundation, [168, .7, 168], [0, -.5, 0]);
-  box(inset, [168, .04, 168], [0, -.13, 0]);
-  box(inset, [41, .14, 41], [0, -.07, 0]);
 
   // Flat paths preserve the game's planar movement and its existing targets.
   for (const { x, z, kind } of targets) {
@@ -75,26 +70,22 @@ export function buildForest(builder, palette) {
       box(cyan, [.1, .22, .05], [x, .75, z + .36]);
     }
   }
-  // Background and side groves; low foreground plants avoid camera occlusion.
-  for (let i = 0; i < 13; i++) tree(-34 + i * 5.5, -24 - random() * 8, 4.5 + random() * 2.2, i);
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 8; i++) tree(side * (24 + random() * 5), -18 + i * 5.5, 3.5 + random() * 2, i + (side > 0 ? 1 : 0));
+  // Finite groves on the decorative margin; shadows also fit on the island.
+  for (const [index, [x, z]] of [[-12, -21], [0, -24], [12, -21], [-23, -5], [23, -5], [-22, 8], [22, 8]].entries()) {
+    tree(x, z, 3.8, index);
   }
   for (const [index, [x, z]] of [[-17, -15], [-17, -1], [-17, 12], [17, -15], [18, 12], [-5, -17], [5, -17]].entries()) {
     tree(x, z, 3.8, index);
     colliders.push({ minX: x - .35, maxX: x + .35, minZ: z - .35, maxZ: z + .35 });
   }
-  for (let i = 0; i < 16; i++) {
-    const x = -58 + i * 8;
-    shape('mountain', distant[i % 2], [15 + random() * 9, 9 + random() * 16, 15], [x, 2, -46 - random() * 15], [0, i, 0]);
-  }
   // Rocks and old sensors are beyond the playable bounds.
   for (let i = 0; i < 26; i++) {
     const a = i / 26 * Math.PI * 2;
-    const x = Math.cos(a) * 31, z = Math.sin(a) * 31;
+    const x = Math.cos(a) * 24.7, z = Math.sin(a) * 24.7;
+    if (Math.abs(x) < 21 && Math.abs(z) < 21) continue;
     shape('leaf', i % 3 ? pavement : soil, [1.3 + random(), .7 + random(), 1.7], [x, .25, z], [0, a, .15]);
   }
-  for (const [x, z] of [[-22, -15], [22, -16], [-23, 8]]) {
+  for (const [x, z] of [[-21, -12], [21, -12], [-24, 3]]) {
     shape('cylinder', road, [.7, 3, .7], [x, 1.5, z]);
     shape('hex', shell, [1, .6, 1], [x, 3, z]);
     shape('hex', cyan, [.75, .12, .75], [x, 3.37, z]);

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createWorldTexture } from './world-textures.js';
 import { buildForest } from './forest.js';
+import { buildIsland, createStarfield } from './island.js';
 import { bounds, colliders as benchColliders, scanObjects, spawn, targets } from './layout.js';
 
 const labs = [
@@ -18,7 +19,10 @@ function createBuilder(group) {
     diamond: new THREE.OctahedronGeometry(.5),
     leaf: new THREE.IcosahedronGeometry(.5, 0),
     canopy: new THREE.IcosahedronGeometry(.5, 1),
-    mountain: new THREE.ConeGeometry(.5, 1, 5),
+    islandTop: new THREE.CylinderGeometry(1, 1, 1, 8),
+    islandShoulder: new THREE.CylinderGeometry(1, 28 / 29, 1, 8),
+    islandBody: new THREE.CylinderGeometry(1, 24 / 28, 1, 8),
+    islandTip: new THREE.CylinderGeometry(1, 7 / 24, 1, 8),
     blade: new THREE.ConeGeometry(.5, 1, 3),
     shadow: new THREE.CircleGeometry(.5, 16),
     ring: new THREE.TorusGeometry(.5, .04, 5, 28),
@@ -278,19 +282,20 @@ function buildScanDisplays(builder, palette) {
 
 export function createWorld() {
   const group = new THREE.Group();
-  group.name = 'Bosque artificial';
+  group.name = 'Ilha do bosque artificial';
   const builder = createBuilder(group);
   const { material } = builder;
   const grassMap = createWorldTexture('grass');
   const stoneMap = createWorldTexture('stone');
   const palette = {
-    foundation: material(0x656e50), pavement: material(0xb5b69c, false, stoneMap), inset: material(0x88a665, false, grassMap),
+    pavement: material(0xb5b69c, false, stoneMap), inset: material(0x88a665, false, grassMap),
     road: material(0x2f4649), black: material(0x182e34), shade: material(0x657e79),
     marking: material(0xb3cdc2, true), cyan: material(0x71e5d8, true),
     shell: material(0xc7d8cb), clearBlue: material(0x72b8cb, true), pink: material(0xec9b9d, true),
     orange: material(0xe9b776), soil: material(0x8b7155), green: material(0x638b54), mint: material(0x8cbaa0),
   };
 
+  buildIsland(builder, palette);
   const forestColliders = buildForest(builder, palette);
   labs.forEach((lab, index) => {
     const { minX, maxX, minZ, maxZ } = benchColliders[index];
@@ -303,6 +308,16 @@ export function createWorld() {
   const key = new THREE.DirectionalLight(0xffedcf, 2.2);
   key.position.set(-14, 20, 9);
   group.add(sky, key);
+  const stars = createStarfield();
+  group.add(stars);
+  let disposed = false;
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    builder.dispose();
+    stars.geometry.dispose();
+    stars.material.dispose();
+  }
 
-  return { group, targets, colliders: [...benchColliders, ...displayColliders, ...forestColliders], bounds, spawn, dispose: builder.dispose };
+  return { group, targets, colliders: [...benchColliders, ...displayColliders, ...forestColliders], bounds, spawn, dispose };
 }

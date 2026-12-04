@@ -1,11 +1,33 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PerspectiveCamera, Vector3 } from 'three';
+import { PerspectiveCamera, Raycaster, Vector3 } from 'three';
 import { createWorld } from '../src/game/world.js';
 import { createRobot } from '../src/game/robot.js';
 import { createFollowCamera } from '../src/game/camera.js';
 import { nearestTarget } from '../src/game/interactions.js';
 import { stepPosition } from '../src/game/movement.js';
+
+test('finite island supports the entire playable boundary and ends before open space', () => {
+  const world = createWorld();
+  try {
+    world.group.updateMatrixWorld(true);
+    const ray = new Raycaster();
+    const groundAt = (x, z) => {
+      ray.set(new Vector3(x, .1, z), new Vector3(0, -1, 0));
+      return ray.intersectObject(world.group, true).filter(hit => hit.object.isMesh);
+    };
+    // Include the robot's footprint at the clamped extremes, not just its center.
+    for (let offset = -20; offset <= 20; offset += 2) {
+      for (const [x, z] of [[offset, -20], [offset, 20], [-20, offset], [20, offset]]) {
+        const hits = groundAt(x, z);
+        assert.ok(hits.some(hit => Math.abs(hit.point.y) < .001), `Missing level ground at ${x}, ${z}`);
+      }
+    }
+    for (const [x, z] of [[40, 0], [-40, 0], [0, 40], [0, -40]]) {
+      assert.equal(groundAt(x, z).length, 0, `Ground extends into space at ${x}, ${z}`);
+    }
+  } finally { world.dispose(); }
+});
 
 test('the forest connects four labs and five scan targets to the spawn', () => {
   const world = createWorld();
