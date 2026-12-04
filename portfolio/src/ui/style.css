@@ -122,11 +122,12 @@ h1 { margin: 0; font-size: clamp(4rem, 10vw, 10rem); line-height: .86; letter-sp
   border-right: 5px solid #5946a0;
   background: repeating-linear-gradient(transparent 0 13px, #8274d03a 14px 15px), linear-gradient(130deg, #292952, #12192f 77%);
   box-shadow: 0 0 2rem #a785ff35;
+  animation: city-float 6s ease-in-out infinite;
 }
 .tower-one { left: 22%; height: 27%; bottom: 32%; }
-.tower-two { left: 36%; height: 56%; }
-.tower-three { left: 49%; height: 43%; bottom: 24%; border-top-color: var(--aqua); }
-.tower-four { left: 65%; height: 32%; bottom: 36%; }
+.tower-two { left: 36%; height: 56%; animation-delay: -1.5s; }
+.tower-three { left: 49%; height: 43%; bottom: 24%; border-top-color: var(--aqua); animation-delay: -3s; }
+.tower-four { left: 65%; height: 32%; bottom: 36%; animation-delay: -4.5s; }
 .city-beacon {
   position: absolute;
   width: 24%;
@@ -137,6 +138,21 @@ h1 { margin: 0; font-size: clamp(4rem, 10vw, 10rem); line-height: .86; letter-sp
   border-radius: 50%;
   box-shadow: 0 0 1.5rem #80ffe888, inset 0 0 1.5rem #80ffe888;
   transform: rotateX(59deg);
+  animation: city-pulse 4s ease-in-out infinite;
+}
+@keyframes city-float {
+  0%, 100% { transform: translateY(0) skewY(-12deg); }
+  50% { transform: translateY(-8px) skewY(-12deg); }
+}
+@keyframes city-pulse {
+  0%, 100% { transform: rotateX(59deg) scale(1); opacity: .65; }
+  50% { transform: rotateX(59deg) scale(1.08); opacity: 1; }
+}
+#portfolio:has(#reduced-motion:checked) .city :is(.city-tower, .city-beacon) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .city :is(.city-tower, .city-beacon) { animation: none; }
 }
 
 .content-panel, dialog {
