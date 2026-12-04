@@ -1,5 +1,5 @@
 import {
-  Color, Fog, PerspectiveCamera, Scene, WebGLRenderer,
+  Color, PerspectiveCamera, Scene, WebGLRenderer,
 } from 'three';
 import { createFollowCamera } from './camera.js';
 import { createInput } from './input.js';
@@ -20,9 +20,8 @@ export function startGame({ container, joystick, onNearby, onMode, onFailure, on
   const options = { signal: controller.signal };
   const state = createState();
   const scene = new Scene();
-  scene.background = new Color(0xb0c9bf);
-  scene.fog = new Fog(0xb0c9bf, 34, 100);
-  const camera = new PerspectiveCamera(44, 1, .1, 130);
+  scene.background = new Color(0x080f22);
+  const camera = new PerspectiveCamera(44, 1, .1, 320);
   const follow = createFollowCamera(camera);
   let world;
   let robot;

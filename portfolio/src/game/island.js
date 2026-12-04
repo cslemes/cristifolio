@@ -12,8 +12,8 @@ export function buildIsland(builder, palette) {
   shape('islandShoulder', rock, [29, 2, 29], [0, -1.28, 0]);
   shape('islandBody', rockDark, [28, 8, 28], [0, -6.28, 0]);
   shape('islandTip', rock, [24, 8, 24], [0, -14.28, 0]);
-  shape('ring', shell, [55, 55, .9], [0, -.9, 0], [Math.PI / 2, 0, 0]);
-  shape('ring', cyan, [52, 52, .8], [0, -9, 0], [Math.PI / 2, 0, 0]);
+  shape('slimRing', shell, [53.4, 53.4, 40], [0, -.15, 0], [Math.PI / 2, 0, 0]);
+  shape('slimRing', cyan, [52, 52, 40], [0, -9, 0], [Math.PI / 2, 0, 0]);
   shape('cylinder', cyan, [19, .25, 19], [0, -18.4, 0]);
   shape('hex', road, [15, 1.6, 15], [0, -19.3, 0]);
 

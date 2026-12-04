@@ -3,7 +3,7 @@ export function createFollowCamera(camera) {
   let distance = 1;
 
   function frame() {
-    camera.position.set(focus.x, 1 + 14 * distance, focus.z + 18 * distance);
+    camera.position.set(focus.x, 1 + 24 * distance, focus.z + 36 * distance);
     camera.lookAt(focus.x, 1, focus.z);
   }
 
@@ -16,7 +16,7 @@ export function createFollowCamera(camera) {
   return {
     resize(aspect) {
       camera.aspect = aspect;
-      distance = 1 + 1.42 * (1 - Math.min(aspect, 1));
+      distance = 1 + .65 * (1 - Math.min(aspect, 1));
       camera.updateProjectionMatrix();
       frame();
     },

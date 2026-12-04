@@ -26,6 +26,7 @@ function createBuilder(group) {
     blade: new THREE.ConeGeometry(.5, 1, 3),
     shadow: new THREE.CircleGeometry(.5, 16),
     ring: new THREE.TorusGeometry(.5, .04, 5, 28),
+    slimRing: new THREE.TorusGeometry(.5, .002, 5, 48),
   };
   const materials = new Set();
   const textures = new Set();
@@ -307,7 +308,9 @@ export function createWorld() {
   const sky = new THREE.HemisphereLight(0xd7ebe3, 0x607554, 2.0);
   const key = new THREE.DirectionalLight(0xffedcf, 2.2);
   key.position.set(-14, 20, 9);
-  group.add(sky, key);
+  const underside = new THREE.DirectionalLight(0x8ebbdc, 1.5);
+  underside.position.set(20, -15, 40);
+  group.add(sky, key, underside);
   const stars = createStarfield();
   group.add(stars);
   let disposed = false;
