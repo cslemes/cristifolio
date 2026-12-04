@@ -85,7 +85,8 @@ export function createParkLife() {
     root.rotation.y = Math.atan2(-Math.sin(angle) * rx, Math.cos(angle) * rz);
     const stride = Math.sin(clock * 5 + phase);
     body.position.y = .025 * Math.abs(stride);
-    limbs.forEach((limb, i) => { limb.rotation.x = stride * (i % 2 ? -.32 : .32); });
+    // Opposite sides alternate; quadrupeds pair diagonal legs.
+    limbs.forEach((limb, i) => { limb.rotation.x = stride * (i === 0 || i === 3 ? .32 : -.32); });
   }
   function sync() {
     group.updateMatrixWorld(true);

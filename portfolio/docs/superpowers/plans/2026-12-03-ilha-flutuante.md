@@ -1,6 +1,6 @@
 # Ilha Flutuante Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Integrar ilha finita no espaço ao bosque jogável, com vista próxima e bordas perceptíveis.
 
@@ -32,13 +32,13 @@
 
 **Interfaces:** `buildIsland(builder, palette)` desenha camadas instanciadas. `createStarfield()` retorna `THREE.Points`; `world.js` descarta sua geometria e material. `createWorld()` mantém a interface atual. O builder aceita geometrias adicionais para perfil em camadas, sem modificar interação.
 
-- [ ] Registrar baseline de build e testes unitários no checkout isolado.
-- [ ] Acrescentar teste de raycast para chão nos cantos e bordas transitáveis e ausência de chão longe da ilha; rodar e observar falha no terreno infinito atual.
-- [ ] Substituir planos de 168 unidades por topo octogonal de raio 29 e superfície y=0. Esse octógono contém os limites existentes [-20,20]²; verificar geometria real, não só constantes.
-- [ ] Construir laterais, base afunilada, costelas metálicas e faixas/núcleos luminosos com geometrias compartilhadas.
-- [ ] Remover montanhas e reposicionar decoração fora da ilha para margem segura; preservar os obstáculos e alvos acessíveis.
-- [ ] Criar estrelas determinísticas em uma Points, sem textura externa, fora do volume explorável; integrar descarte.
-- [ ] Estender verificação de recursos para Points e todos os mapas não textuais; rodar testes de ciclo de vida e navegação. Commit após checks.
+- [x] Registrar baseline de build e testes unitários no checkout isolado.
+- [x] Acrescentar teste de raycast para chão nos cantos e bordas transitáveis e ausência de chão longe da ilha; rodar e observar falha no terreno infinito atual.
+- [x] Substituir planos de 168 unidades por topo octogonal de raio 29 e superfície y=0. Esse octógono contém os limites existentes [-20,20]²; verificar geometria real, não só constantes.
+- [x] Construir laterais, base afunilada, costelas metálicas e faixas/núcleos luminosos com geometrias compartilhadas.
+- [x] Remover montanhas e reposicionar decoração fora da ilha para margem segura; preservar os obstáculos e alvos acessíveis.
+- [x] Criar estrelas determinísticas em uma Points, sem textura externa, fora do volume explorável; integrar descarte.
+- [x] Estender verificação de recursos para Points e todos os mapas não textuais; rodar testes de ciclo de vida e navegação. Commit após checks.
 
 ### Task 2: Enquadramento próximo e verificação completa
 
@@ -46,12 +46,12 @@
 
 **Interfaces:** `createFollowCamera(camera)` preserva `resize(aspect)`, `snap(position)` e `update(position,dt,reducedMotion)`. O runtime mantém fundo escuro e remove a névoa diurna; câmera enxerga a ilha e estrelas.
 
-- [ ] Ajustar distância e inclinação para vista próxima com bordas visíveis no percurso; ajustar enquadramento responsivo sem mudar os controles.
-- [ ] Definir fundo espacial e iluminação simples, com preenchimento inferior para faces da base; estrelas estáticas.
-- [ ] Executar testes unitários e E2E completos, incluindo nove alvos, reentrada, fallback, movimento reduzido e mobile.
-- [ ] Capturar spawn, quatro terminais e bordas em desktop e retrato; inspecionar escala do robô, placas, chão e decoração. Corrigir somente problemas observados.
-- [ ] Comparar build comprimido, draw calls, triângulos e texturas com baseline; relatar ausência de medição em celular físico.
-- [ ] Revisão independente final; resolver achados importantes, repetir checks afetados e registrar decisões. Commit e entregar URL local funcional.
+- [x] Ajustar distância e inclinação para vista próxima com bordas visíveis no percurso; ajustar enquadramento responsivo sem mudar os controles.
+- [x] Definir fundo espacial e iluminação simples, com preenchimento inferior para faces da base; estrelas estáticas.
+- [x] Executar testes unitários e E2E completos, incluindo nove alvos, reentrada, fallback, movimento reduzido e mobile.
+- [x] Capturar spawn, quatro terminais e bordas em desktop e retrato; inspecionar escala do robô, placas, chão e decoração. Corrigir somente problemas observados.
+- [x] Comparar build comprimido, draw calls, triângulos e texturas com baseline; relatar ausência de medição em celular físico.
+- [x] Revisão independente final; resolver achados importantes, repetir checks afetados e registrar decisões. Commit e entregar URL local funcional.
 
 ## Execução
 
@@ -63,4 +63,12 @@ Criar `src/game/park-life.js`: `createParkLife()` retorna `{group, update(dt, re
 
 - [x] Teste de trajetos por 120 segundos simulados, separação de obstáculos/alvos, presença de cinco residentes e congelamento integral; RED sem update e GREEN após implementar.
 - [x] Corrigir legibilidade das placas apontada pela revisão: ampliar gradualmente ao se aproximar, verificar projeção de letras com pelo menos 11 px em retrato. Teste de navegador RED a 5,86 px; GREEN após ajuste.
-- [ ] Reexecutar suíte completa, conferir visualmente e revisar o acréscimo antes da entrega.
+- [x] Reexecutar suíte completa, conferir visualmente e revisar o acréscimo antes da entrega.
+
+## Resultado verificado — 2026-12-04
+
+Ilha finita, céu estrelado e cinco residentes integrados. Capturas de spawn, quatro terminais e bordas inspecionadas em desktop e retrato. Placas crescem perto do jogador para legibilidade. Revisão independente sem problemas críticos/importantes no acréscimo; corrigida a alternância das pernas dos bípedes.
+
+Validação: 26 testes unitários passaram; suíte E2E com 40 aprovados e 4 skips previstos por perfil; build aprovado. Após ajuste visual dos passos, unitários e build repetidos com sucesso.
+
+Medição de cena no spawn (1440×900, câmera 44 graus): 108 draw calls, 22.092 triângulos, 900 pontos e 6 texturas. Baseline do bosque: 97 calls, 26.010 triângulos e 6 texturas. Build comprimido acrescido de aproximadamente 2,24 kB nos módulos runtime/core. Sem medição de FPS em celular físico. Prévia local em http://127.0.0.1:5177; sem publicação nesta etapa.
