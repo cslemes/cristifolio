@@ -56,3 +56,11 @@
 ## Execução
 
 Execução direta preservada da preferência do usuário. O desenho aprovado autoriza a integração; escolhas de geometria e enquadramento são decisões rotineiras da implementação. Revisão final independente conforme executing-plans.
+
+### Ampliação: vida no parque (solicitada pelo usuário durante execução)
+
+Criar `src/game/park-life.js`: `createParkLife()` retorna `{group, update(dt, reducedMotion, player), dispose}`. Integrar `world.update(dt, reducedMotion, playerPosition)` ao loop existente. Cinco residentes, rotas elípticas em regiões livres, peças compartilhadas em seis lotes instanciados. Sem novas dependências, colisões ou interações. Tempo limitado por frame, pause perto do jogador, parada integral com movimento reduzido.
+
+- [x] Teste de trajetos por 120 segundos simulados, separação de obstáculos/alvos, presença de cinco residentes e congelamento integral; RED sem update e GREEN após implementar.
+- [x] Corrigir legibilidade das placas apontada pela revisão: ampliar gradualmente ao se aproximar, verificar projeção de letras com pelo menos 11 px em retrato. Teste de navegador RED a 5,86 px; GREEN após ajuste.
+- [ ] Reexecutar suíte completa, conferir visualmente e revisar o acréscimo antes da entrega.

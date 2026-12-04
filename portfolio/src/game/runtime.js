@@ -107,6 +107,7 @@ export function startGame({ container, joystick, onNearby, onMode, onFailure, on
       position = next;
       publishNearby();
       robot.update({ position, moving, time, reducedMotion });
+      world.update(dt, reducedMotion, position);
       follow.update(position, dt, reducedMotion);
       renderer.render(scene, camera);
       frame = requestAnimationFrame(tick);
@@ -132,6 +133,7 @@ export function startGame({ container, joystick, onNearby, onMode, onFailure, on
     scene.add(world.group, robot.group);
     position = { ...world.spawn };
     robot.update({ position, moving: false, time, reducedMotion });
+    world.update(0, reducedMotion, position);
     follow.snap(position);
     canvas.addEventListener('webglcontextlost', event => {
       event.preventDefault();
@@ -185,6 +187,7 @@ export function startGame({ container, joystick, onNearby, onMode, onFailure, on
       position = { ...world.spawn };
       input.clear();
       robot.update({ position, moving: false, time, reducedMotion });
+      world.update(0, reducedMotion, position);
       follow.snap(position);
       publishNearby();
       renderer.render(scene, camera);

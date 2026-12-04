@@ -61,6 +61,34 @@ test('the forest connects four labs and five scan targets to the spawn', () => {
   }
 });
 
+test('park residents walk on safe routes and freeze in place with reduced motion', () => {
+  const world = createWorld();
+  try {
+    assert.equal(typeof world.update, 'function');
+    const residents = world.group.getObjectByName('Vida do parque').children.filter(node => node.userData.parkActor);
+    assert.equal(residents.length, 5);
+    const before = residents.map(node => node.position.toArray());
+    for (let step = 0; step < 2400; step++) {
+      world.update(.05, false, { x: 0, z: 6 });
+      for (const node of residents) {
+        assert.ok(Math.abs(node.position.x) < 19 && Math.abs(node.position.z) < 19);
+        assert.ok(!world.colliders.some(box => node.position.x > box.minX - .8 && node.position.x < box.maxX + .8 && node.position.z > box.minZ - .8 && node.position.z < box.maxZ + .8), node.name);
+        assert.ok(world.targets.every(t => Math.hypot(node.position.x - t.x, node.position.z - t.z) > t.radius + .8), node.name);
+      }
+    }
+    assert.ok(residents.every((node, i) => node.position.distanceTo(new Vector3(...before[i])) > .1));
+    world.group.updateMatrixWorld(true);
+    const matrices = [];
+    residents.forEach(root => root.traverse(node => matrices.push(node.matrixWorld.toArray())));
+    world.update(.05, true, { x: 0, z: 6 });
+    world.update(.05, true, { x: 0, z: 6 });
+    world.group.updateMatrixWorld(true);
+    const frozen = [];
+    residents.forEach(root => root.traverse(node => frozen.push(node.matrixWorld.toArray())));
+    assert.deepEqual(frozen, matrices);
+  } finally { world.dispose(); }
+});
+
 test('disposing static plaza resources releases each shared resource exactly once', () => {
   const world = createWorld();
   const resources = new Map();

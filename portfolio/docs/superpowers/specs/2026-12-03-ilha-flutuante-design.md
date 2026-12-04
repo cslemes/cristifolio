@@ -28,3 +28,7 @@ Verificar acesso aos quatro projetos e cinco objetos, chão sob toda a área tra
 ## Decisões do implementador
 
 Formato exato da silhueta, espessura das camadas, quantidade de estrelas e distribuição dos detalhes serão ajustados para legibilidade e custo. Entregar versão jogável local para avaliação; publicação será tratada após a integração e as verificações.
+
+## Ampliação solicitada em 2026-12-04
+
+Adicionar animais robóticos e robôs figurantes passeando pelo parque. Implementação proposta: raposa, cervo e cão mecânicos, mais dois figurantes de cores distintas. São decorativos, com trajetos limitados, afastados dos terminais e obstáculos; param ao perceber o jogador próximo. Não entram na lista de colisões nem oferecem interações novas. Movimento reduzido congela todos na posição atual. Usar peças simples instanciadas e relógio de animação que só avança durante a exploração ativa, sem saltos ao retomar de menus ou abas ocultas.

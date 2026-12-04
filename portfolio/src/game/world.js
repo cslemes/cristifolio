@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createWorldTexture } from './world-textures.js';
 import { buildForest } from './forest.js';
 import { buildIsland, createStarfield } from './island.js';
+import { createParkLife } from './park-life.js';
 import { bounds, colliders as benchColliders, scanObjects, spawn, targets } from './layout.js';
 
 const labs = [
@@ -313,6 +314,9 @@ export function createWorld() {
   group.add(sky, key, underside);
   const stars = createStarfield();
   group.add(stars);
+  const life = createParkLife();
+  group.add(life.group);
+  const labels = group.children.filter(node => node.isSprite);
   let disposed = false;
   function dispose() {
     if (disposed) return;
@@ -320,7 +324,19 @@ export function createWorld() {
     builder.dispose();
     stars.geometry.dispose();
     stars.material.dispose();
+    life.dispose();
   }
 
-  return { group, targets, colliders: [...benchColliders, ...displayColliders, ...forestColliders], bounds, spawn, dispose };
+  function update(dt, reducedMotion, playerPosition) {
+    if (disposed) return;
+    life.update(dt, reducedMotion, playerPosition);
+    if (!playerPosition) return;
+    for (const label of labels) {
+      const distance = Math.hypot(playerPosition.x - label.position.x, playerPosition.z - label.position.z);
+      const scale = 1 + 1.2 * Math.max(0, Math.min(1, (10 - distance) / 6));
+      label.scale.set(5.7 * scale, .83 * scale, 1);
+    }
+  }
+
+  return { group, targets, colliders: [...benchColliders, ...displayColliders, ...forestColliders], bounds, spawn, update, dispose };
 }
