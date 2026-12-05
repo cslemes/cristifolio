@@ -74,7 +74,7 @@ export function buildForest(builder, palette) {
   for (const [index, [x, z]] of [[-12, -21], [0, -24], [12, -21], [-23, -5], [23, -5], [-22, 8], [22, 8]].entries()) {
     tree(x, z, 3.8, index);
   }
-  for (const [index, [x, z]] of [[-17, -15], [-17, -1], [-17, 12], [17, -15], [18, 12], [-5, -17], [5, -17]].entries()) {
+  for (const [index, [x, z]] of [[-17, -15], [-17, -1], [-21, 12], [17, -15], [18, 12], [-5, -17], [5, -17]].entries()) {
     tree(x, z, 3.8, index);
     colliders.push({ minX: x - .35, maxX: x + .35, minZ: z - .35, maxZ: z + .35 });
   }
