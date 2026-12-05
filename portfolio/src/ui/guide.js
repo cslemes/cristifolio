@@ -1,4 +1,4 @@
-import { guideLimit, guideProjectId, guideTopics, localGuideReply } from '../data/guide.js';
+import { guideLimit, guideProjectId, localGuideReply } from '../data/guide.js';
 import { projects } from '../data/portfolio.js';
 
 export function createGuide({ onClose }) {
@@ -7,7 +7,6 @@ export function createGuide({ onClose }) {
   const input = dialog.querySelector('#guide-question');
   const log = dialog.querySelector('#guide-log');
   const mark = dialog.querySelector('#guide-mark');
-  const topics = dialog.querySelector('#guide-topics');
   const submit = form.querySelector('button');
   let request;
   let context = null;
@@ -58,13 +57,6 @@ export function createGuide({ onClose }) {
     mark.hidden = !suggestion;
   }
 
-  for (const [, label] of guideTopics) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = label;
-    button.addEventListener('click', () => void ask(label));
-    topics.append(button);
-  }
   form.addEventListener('submit', event => {
     event.preventDefault();
     void ask(input.value);

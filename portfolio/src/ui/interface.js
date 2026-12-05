@@ -1,9 +1,13 @@
+import { setupWordGame } from './word-game.js';
+
 export function createInterface({ projects, contact, onAction }) {
   const root = document.querySelector('#portfolio');
   const find = selector => root.querySelector(selector);
   const controller = new AbortController();
   const options = { signal: controller.signal };
   const dialog = find('#details');
+  const wordGame = find('#word-game');
+  setupWordGame(wordGame, options);
   const panels = { projects: find('#projects'), contact: find('#contact') };
   const toggles = [...root.querySelectorAll('[data-panel]')];
   const exploration = find('[data-action="explore"]');
@@ -184,6 +188,11 @@ export function createInterface({ projects, contact, onAction }) {
       find('#project-details').hidden = false;
       find('#scan-disclaimer').hidden = true;
       find('#details-exploration').textContent = project.detail;
+      wordGame.hidden = id !== 'words';
+      const repository = find('#project-repository');
+      repository.hidden = !project.repository;
+      find('#project-source').hidden = Boolean(project.repository);
+      if (project.repository) repository.href = project.repository;
       find('#details-stack').replaceChildren(...project.stack.map(name => {
         const item = document.createElement('li');
         item.textContent = name;

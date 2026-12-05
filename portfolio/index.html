@@ -132,9 +132,8 @@
           <button type="button" id="close-guide" aria-label="Voltar à praça" autofocus>×</button>
         </div>
         <div id="guide-log" role="log" aria-label="Conversa com o guia" tabindex="0">
-          <p>Opa! Sou o Pino. Cuido desta ilha e sei onde ficam os projetos. O que você quer descobrir?</p>
+          <p>Opa! Sou o Pino. O que você quer descobrir na ilha?</p>
         </div>
-        <div id="guide-topics" aria-label="Temas sugeridos"></div>
         <button type="button" id="guide-mark" hidden>Marcar no mapa</button>
         <form id="guide-form">
           <input id="guide-question" type="text" aria-label="Sua pergunta" placeholder="Pergunte ao Pino…" autocomplete="off" required aria-describedby="guide-privacy">
@@ -152,7 +151,18 @@
           <h3>O que foi explorado</h3>
           <p id="details-exploration"></p>
           <ul id="details-stack" aria-label="Tecnologias"></ul>
-          <p class="source">Projeto documentado no currículo · PUC-Rio</p>
+          <section id="word-game" hidden aria-labelledby="word-game-title">
+            <h3 id="word-game-title">Adivinhe a palavra</h3>
+            <p id="word-clue"></p>
+            <form id="word-form">
+              <input type="text" id="word-guess" aria-label="Seu palpite" placeholder="Seu palpite" maxlength="32" autocomplete="off" required>
+              <button type="submit">Testar</button>
+            </form>
+            <p id="word-feedback" role="status"></p>
+            <button type="button" id="word-next">Outra charada</button>
+          </section>
+          <p class="source" id="project-source">Projeto documentado no currículo · PUC-Rio</p>
+          <a id="project-repository" hidden>Ver repositório no GitHub</a>
         </div>
       </dialog>
     </div>

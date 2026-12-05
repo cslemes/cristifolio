@@ -29,10 +29,10 @@ test('finite island supports the entire playable boundary and ends before open s
   } finally { world.dispose(); }
 });
 
-test('the forest connects four labs and five scan targets to the spawn', () => {
+test('the forest connects six labs and five scan targets to the spawn', () => {
   const world = createWorld();
   try {
-    assert.equal(world.targets.filter(target => target.kind === 'project').length, 4);
+    assert.equal(world.targets.filter(target => target.kind === 'project').length, 6);
     assert.equal(world.targets.filter(target => target.kind === 'scan').length, 5);
     const options = { ...world, speed: 5, radius: .4 };
     const queue = [world.spawn];

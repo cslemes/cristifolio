@@ -9,6 +9,8 @@ const benches = [
   { id: 'vision', x: 10, z: -10 },
   { id: 'rl', x: -10, z: 10 },
   { id: 'carla', x: 10, z: 10 },
+  { id: 'quantum', x: -3, z: -13.5 },
+  { id: 'words', x: -16, z: 6.5, approach: 2.35 },
 ];
 
 export const colliders = benches.map(({ x, z }) => ({
@@ -43,8 +45,8 @@ export const scanObjects = [
 
 export const targets = [
   guideTarget,
-  ...benches.map(({ id, x, z }) => {
-    const inwardScale = 1 - 2 / Math.hypot(x, z);
+  ...benches.map(({ id, x, z, approach = 2 }) => {
+    const inwardScale = 1 - approach / Math.hypot(x, z);
     return {
       id,
       kind: 'project',

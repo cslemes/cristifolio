@@ -14,9 +14,9 @@ test('seleciona o alvo elegível mais próximo e desempata pelo ID', () => {
 });
 
 
-test('a praça permite chegar aos quatro laboratórios e cinco objetos', () => {
+test('a praça permite chegar aos seis laboratórios e cinco objetos', () => {
   assert.deepEqual(targets.filter(target => target.kind === 'project').map(target => target.contentId),
-    ['rag', 'vision', 'rl', 'carla']);
+    ['rag', 'vision', 'rl', 'carla', 'quantum', 'words']);
   assert.deepEqual(scanObjects.map(object => object.id), ['pizza', 'plant', 'vehicle', 'antenna', 'crate']);
   assert.equal(targets.filter(target => target.kind === 'scan').length, 5);
 

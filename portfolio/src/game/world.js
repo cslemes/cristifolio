@@ -3,6 +3,7 @@ import { createWorldTexture } from './world-textures.js';
 import { buildForest } from './forest.js';
 import { buildIsland, createStarfield } from './island.js';
 import { createParkLife } from './park-life.js';
+import { projects } from '../data/portfolio.js';
 import { bounds, colliders as benchColliders, guideTarget, scanObjects, spawn, targets } from './layout.js';
 
 const labs = [
@@ -10,6 +11,8 @@ const labs = [
   { id: 'vision', name: 'Além do que se vê', accent: 0xd1a7ec, shade: 0x796789 },
   { id: 'rl', name: 'Aprender a decidir', accent: 0xf1ca77, shade: 0x90805a },
   { id: 'carla', name: 'Percepção em movimento', accent: 0xf5a18c, shade: 0x967969 },
+  { id: 'quantum', name: projects.quantum.title, accent: 0x8bb4ff, shade: 0x52698a },
+  { id: 'words', name: projects.words.title, accent: 0xffda85, shade: 0x88784d },
 ];
 
 function createBuilder(group) {
@@ -200,6 +203,16 @@ function buildLab(builder, palette, lab, bench) {
     }
     buildVehicle(builder, palette, [x + .16, .79, z + .34], .67, orange);
     s('hex', clearBlue, [.93, .04, .93], [-.67, .825, -.18]);
+  }
+  if (lab.id === 'quantum') {
+    for (const y of [1.1, 1.48, 1.86]) s('ring', accent, [1.3, 1.3, .4], [0, y, 0], [Math.PI / 2.8, y, 0]);
+    s('diamond', accent, [.42, .72, .42], [0, 1.51, 0]);
+  }
+  if (lab.id === 'words') {
+    for (const [i, x] of [-.86, 0, .86].entries()) {
+      b(i === 1 ? accent : shell, [.62, .5, .55], [x, .98 + (i % 2) * .28, .02], [0, (i - 1) * .15, 0]);
+      b(black, [.21, .11, .03], [x, 1.02 + (i % 2) * .28, .31]);
+    }
   }
 }
 
