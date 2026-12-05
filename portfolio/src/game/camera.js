@@ -3,7 +3,7 @@ export function createFollowCamera(camera) {
   let distance = 1;
 
   function frame() {
-    camera.position.set(focus.x, 1 + 24 * distance, focus.z + 36 * distance);
+    camera.position.set(focus.x, 1 + 18 * distance, focus.z + 27 * distance);
     camera.lookAt(focus.x, 1, focus.z);
   }
 

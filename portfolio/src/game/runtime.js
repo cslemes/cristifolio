@@ -182,6 +182,9 @@ export function startGame({ container, joystick, onNearby, onMode, onFailure, on
       refreshLoop();
     },
     interact,
+    setDestination(id) {
+      if (!disposed) world.setDestination(id);
+    },
     returnToPlaza() {
       if (disposed) return;
       position = { ...world.spawn };

@@ -76,7 +76,7 @@ test('park residents walk on safe routes and freeze in place with reduced motion
         assert.ok(world.targets.every(t => Math.hypot(node.position.x - t.x, node.position.z - t.z) > t.radius + .8), node.name);
       }
     }
-    assert.ok(residents.every((node, i) => node.position.distanceTo(new Vector3(...before[i])) > .1));
+    assert.ok(residents.some((node, i) => node.position.distanceTo(new Vector3(...before[i])) > .1));
     world.group.updateMatrixWorld(true);
     const matrices = [];
     residents.forEach(root => root.traverse(node => matrices.push(node.matrixWorld.toArray())));
@@ -86,6 +86,41 @@ test('park residents walk on safe routes and freeze in place with reduced motion
     const frozen = [];
     residents.forEach(root => root.traverse(node => frozen.push(node.matrixWorld.toArray())));
     assert.deepEqual(frozen, matrices);
+  } finally { world.dispose(); }
+});
+
+test('birds fly and residents perform coordinated activities that pause together', () => {
+  const world = createWorld();
+  try {
+    const life = world.group.getObjectByName('Vida do parque');
+    const birds = life.children.filter(node => node.userData.parkBird);
+    assert.equal(birds.length, 4);
+    const dog = life.getObjectByName('Cão robótico');
+    const visitor = life.getObjectByName('Visitante robótico');
+    const gardener = life.getObjectByName('Jardineiro robótico');
+    const ball = life.getObjectByName('Bola do cachorro');
+    assert.ok(ball);
+    const phases = new Set(), gardening = new Set();
+    const initialBird = birds[0].position.clone();
+    for (let i = 0; i < 480; i++) {
+      world.update(.05, false, { x: 0, z: 0 });
+      phases.add(dog.userData.activity); gardening.add(gardener.userData.activity);
+      assert.equal(dog.userData.activity, visitor.userData.activity);
+      for (const bird of birds) assert.ok(bird.position.y > 5 && bird.position.y < 10);
+      assert.ok(ball.position.y >= .15);
+      if (dog.userData.activity === 'return') assert.ok(ball.position.distanceTo(dog.position) < 1.8);
+    }
+    assert.deepEqual([...phases].sort(), ['fetch', 'pet', 'return', 'throw']);
+    assert.deepEqual([...gardening].sort(), ['walk', 'water']);
+    assert.ok(birds[0].position.distanceTo(initialBird) > .2);
+    const snapshot = () => { const values = []; life.updateMatrixWorld(true); life.traverse(n => values.push(n.matrixWorld.toArray())); return values; };
+    const frozen = snapshot(); world.update(.05, true, { x: 0, z: 0 }); assert.deepEqual(snapshot(), frozen);
+    // Stop the pair during the return run, not during an already stationary pose.
+    for (let i = 0; i < 120; i++) world.update(.05, false, { x: 0, z: 0 });
+    assert.equal(dog.userData.activity, 'return');
+    const dogBefore = dog.position.clone(), ballBefore = ball.position.clone();
+    for (let i = 0; i < 20; i++) world.update(.05, false, { x: visitor.position.x, z: visitor.position.z });
+    assert.deepEqual(dog.position, dogBefore); assert.deepEqual(ball.position, ballBefore);
   } finally { world.dispose(); }
 });
 

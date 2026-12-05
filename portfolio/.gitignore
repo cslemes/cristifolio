@@ -4,4 +4,8 @@ test-results/
 playwright-report/
 *-preview.png
 .wrangler/
+.env
+.env.*
+.dev.vars
+.dev.vars.*
 crisfolio-cloudflare.zip

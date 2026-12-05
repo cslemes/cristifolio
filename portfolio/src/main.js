@@ -4,6 +4,7 @@ import { createAudio } from './game/audio.js';
 import { scanObjects } from './game/layout.js';
 import { createProgress } from './game/progress.js';
 import { createInterface } from './ui/interface.js';
+import { createGuide } from './ui/guide.js';
 
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const scans = new Map(scanObjects.map(object => [object.id, object]));
@@ -44,10 +45,30 @@ function showProject(id) {
   setMode('project');
 }
 
+function setDestination(id) {
+  runtime?.setDestination(id);
+  const button = document.querySelector('#guide-destination');
+  button.hidden = !id;
+  button.dataset.projectId = id || '';
+  button.textContent = id ? `Destino · ${projects[id].title} ×` : '';
+  button.setAttribute('aria-label', id ? `Remover marcação de ${projects[id].title}` : 'Remover marcação');
+}
+
+const guide = createGuide({ onClose(id) {
+  if (disposed || mode !== 'guide') return;
+  if (id) setDestination(id);
+  setMode(restingMode());
+  ui.focusNearby();
+} });
+
 function handleTarget(target) {
   if (mode !== 'exploring') return;
   ui.focusNearby();
-  if (target.kind === 'project') {
+  if (target.kind === 'guide') {
+    setMode('guide');
+    guide.open();
+  } else if (target.kind === 'project') {
+    if (document.querySelector('#guide-destination').dataset.projectId === target.contentId) setDestination(null);
     audio.play('interact');
     showProject(target.contentId);
   } else {
@@ -93,6 +114,8 @@ function openMenu() {
 
 function showFailure(message = 'Não foi possível iniciar a praça 3D. Projetos, currículo e contato continuam disponíveis.') {
   cancelScan();
+  guide.close();
+  setDestination(null);
   runtime?.dispose();
   runtime = undefined;
   const preserveProject = mode === 'project' && disclosureOpen;
@@ -152,6 +175,10 @@ const ui = createInterface({
         break;
       case 'close-panel':
         setMode(restingMode());
+        break;
+      case 'clear-guide-destination':
+        setDestination(null);
+        ui.focusMenuButton();
         break;
       case 'disclosure':
         disclosureOpen = value;
@@ -218,6 +245,7 @@ window.addEventListener('pagehide', event => {
     return;
   }
   disposed = true;
+  guide.close();
   runtime?.dispose();
   audio.dispose();
   ui.dispose();

@@ -1,4 +1,4 @@
-const modes = new Set(['entry', 'exploring', 'project', 'scanning', 'scan-result', 'menu']);
+const modes = new Set(['entry', 'exploring', 'project', 'scanning', 'scan-result', 'menu', 'guide']);
 
 export function createState() {
   let mode = 'entry';

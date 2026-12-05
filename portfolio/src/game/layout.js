@@ -1,6 +1,7 @@
 import { projects } from '../data/portfolio.js';
 
 export const spawn = { x: 0, z: 6 };
+export const guideTarget = { id: 'guide', kind: 'guide', x: 2.4, z: 1.65, radius: 2.7, label: 'Guia da praça' };
 export const bounds = { minX: -20, maxX: 20, minZ: -20, maxZ: 20 };
 
 const benches = [
@@ -41,6 +42,7 @@ export const scanObjects = [
 ];
 
 export const targets = [
+  guideTarget,
   ...benches.map(({ id, x, z }) => {
     const inwardScale = 1 - 2 / Math.hypot(x, z);
     return {

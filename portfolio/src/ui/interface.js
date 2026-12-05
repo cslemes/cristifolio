@@ -168,9 +168,8 @@ export function createInterface({ projects, contact, onAction }) {
     },
     setNearby(target) {
       nearby.hidden = !target;
-      nearby.textContent = target
-        ? `${target.kind === 'scan' ? 'Escanear ' : 'Abrir projeto · '}${target.label}`
-        : '';
+      const prefixes = { scan: 'Escanear ', project: 'Abrir projeto · ', guide: 'Conversar · ' };
+      nearby.textContent = target ? `${prefixes[target.kind]}${target.label}` : '';
     },
     setProgress(ids) {
       const count = ids.length;

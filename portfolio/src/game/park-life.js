@@ -1,4 +1,5 @@
 import { BoxGeometry, DynamicDrawUsage, Group, InstancedMesh, MeshBasicMaterial, MeshStandardMaterial, Object3D } from 'three';
+import { createParkActivities } from './park-activities.js';
 
 // Decorative residents share six batches instead of drawing every body part.
 export function createParkLife() {
@@ -70,6 +71,7 @@ export function createParkLife() {
   animal('dog', 'Cão robótico', 4, [8, 16, 2.4, 1.2], 3.2);
   robot('Jardineiro robótico', 5, [-7, 16, 2.5, 1.1], 2.3);
   robot('Visitante robótico', 4, [11.7, 0, 1, 1.7], .7);
+  const activities = createParkActivities(group, part, residents[2], residents[4], residents[3]);
 
   const batches = parts.map((nodes, index) => {
     const mesh = new InstancedMesh(geometry, materials[index], nodes.length);
@@ -95,17 +97,19 @@ export function createParkLife() {
       batches[index].instanceMatrix.needsUpdate = true;
     });
   }
-  residents.forEach(pose); sync();
+  residents.slice(0, 2).forEach(pose); sync();
   return {
     group,
     update(dt, reducedMotion, player) {
       if (disposed || reducedMotion || !Number.isFinite(dt) || dt <= 0) return;
-      for (const resident of residents) {
+      const step = Math.min(dt, .05);
+      for (const resident of residents.slice(0, 2)) {
         // Pause to let the player pass; actors never enter the collision list.
         if (player && Math.hypot(player.x - resident.root.position.x, player.z - resident.root.position.z) < 2) continue;
-        resident.clock += Math.min(dt, .05);
+        resident.clock += step;
         pose(resident);
       }
+      activities.update(step, player);
       sync();
     },
     dispose() {

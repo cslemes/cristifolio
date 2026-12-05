@@ -89,6 +89,7 @@
           <p id="touch-hint" class="controls-hint">Arraste para mover</p>
           <div id="joystick" aria-hidden="true"><span></span></div>
           <button type="button" id="nearby" data-action="interact" hidden></button>
+          <button type="button" id="guide-destination" data-action="clear-guide-destination" hidden></button>
         </div>
         <div id="scan-effect" tabindex="-1" hidden>
           <div class="scan-frame" aria-hidden="true"></div>
@@ -120,6 +121,26 @@
           <button type="button" data-action="cancel-reset" autofocus>Cancelar</button>
           <button type="button" data-action="confirm-reset">Apagar descobertas</button>
         </div>
+      </dialog>
+      <dialog id="guide-dialog" aria-labelledby="guide-title">
+        <div class="guide-header">
+          <span class="guide-portrait" aria-hidden="true"><span></span></span>
+          <div>
+            <strong class="guide-name">Pino</strong>
+            <h2 id="guide-title">Guia da praça</h2>
+          </div>
+          <button type="button" id="close-guide" aria-label="Voltar à praça" autofocus>×</button>
+        </div>
+        <div id="guide-log" role="log" aria-label="Conversa com o guia" tabindex="0">
+          <p>Opa! Sou o Pino. Cuido desta ilha e sei onde ficam os projetos. O que você quer descobrir?</p>
+        </div>
+        <div id="guide-topics" aria-label="Temas sugeridos"></div>
+        <button type="button" id="guide-mark" hidden>Marcar no mapa</button>
+        <form id="guide-form">
+          <input id="guide-question" type="text" aria-label="Sua pergunta" placeholder="Pergunte ao Pino…" autocomplete="off" required aria-describedby="guide-privacy">
+          <button type="submit">Enviar</button>
+        </form>
+        <p id="guide-privacy">A IA usa OpenRouter. Evite enviar dados pessoais.</p>
       </dialog>
       <dialog id="details" aria-labelledby="details-title">
         <button type="button" id="close-details" aria-label="Fechar detalhes" autofocus>×</button>

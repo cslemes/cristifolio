@@ -3,7 +3,7 @@ import { createWorldTexture } from './world-textures.js';
 import { buildForest } from './forest.js';
 import { buildIsland, createStarfield } from './island.js';
 import { createParkLife } from './park-life.js';
-import { bounds, colliders as benchColliders, scanObjects, spawn, targets } from './layout.js';
+import { bounds, colliders as benchColliders, guideTarget, scanObjects, spawn, targets } from './layout.js';
 
 const labs = [
   { id: 'rag', name: 'Conhecimento conectado', accent: 0x76e6da, shade: 0x457c75 },
@@ -304,7 +304,30 @@ export function createWorld() {
     buildLab(builder, palette, lab, { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2 });
   });
   const displayColliders = buildScanDisplays(builder, palette);
+  const guideX = guideTarget.x, guideZ = guideTarget.z - 1.65;
+  const guidePart = (material, size, y, z = 0, x = 0) => builder.box(material, size, [guideX + x, y, guideZ + z]);
+  guidePart(palette.road, [1.5, .18, 1.25], .09);
+  guidePart(palette.orange, [.82, .69, .55], 1.05);
+  guidePart(palette.shell, [.94, .53, .64], 1.74);
+  guidePart(palette.black, [.79, .24, .06], 1.77, .32);
+  guidePart(palette.cyan, [.52, .08, .07], 1.79, .35);
+  for (const side of [-1, 1]) {
+    guidePart(palette.shell, [.24, .55, .24], .49, 0, side * .22);
+    guidePart(palette.shell, [.21, .64, .25], 1.03, 0, side * .56);
+  }
+  builder.sign(guideTarget.label, 0xf1ca77, guideX, guideZ);
   builder.finish();
+
+  const marker = new THREE.Mesh(new THREE.ConeGeometry(.47, .92, 4), material(0xffd565, true));
+  marker.name = 'Destino indicado pelo guia';
+  marker.rotation.z = Math.PI;
+  marker.visible = false;
+  group.add(marker);
+  function setDestination(id) {
+    const destination = targets.find(target => target.kind === 'project' && target.contentId === id);
+    marker.visible = Boolean(destination);
+    if (destination) marker.position.set(destination.x, 4.7, destination.z);
+  }
 
   const sky = new THREE.HemisphereLight(0xd7ebe3, 0x607554, 2.0);
   const key = new THREE.DirectionalLight(0xffedcf, 2.2);
@@ -325,6 +348,7 @@ export function createWorld() {
     stars.geometry.dispose();
     stars.material.dispose();
     life.dispose();
+    marker.geometry.dispose();
   }
 
   function update(dt, reducedMotion, playerPosition) {
@@ -338,5 +362,6 @@ export function createWorld() {
     }
   }
 
-  return { group, targets, colliders: [...benchColliders, ...displayColliders, ...forestColliders], bounds, spawn, update, dispose };
+  const guideCollider = { minX: guideX - .75, maxX: guideX + .75, minZ: guideZ - .625, maxZ: guideZ + .625 };
+  return { group, targets, colliders: [...benchColliders, ...displayColliders, ...forestColliders, guideCollider], bounds, spawn, update, setDestination, dispose };
 }
